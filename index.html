@@ -1,1161 +1,150 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Instagram Layout (HTML + CSS only)</title>
-    <style>
-        :root {
-            --bg: #fff;
-            --text: #000;
-            --sub: #737373;
-            --line: #dbdbdb;
-            --blue: #0095f6;
-            --blue-d: #00376b;
-            --red: #ed4956;
-            --hover: #f2f2f2;
-            color-scheme: light
-        }
-
-        @media (prefers-color-scheme:dark) {
-            :root {
-                --bg: #000;
-                --text: #f5f5f5;
-                --sub: #a8a8a8;
-                --line: #262626;
-                --hover: #1a1a1a;
-                --blue-d: #e0f1ff;
-                color-scheme: dark
-            }
-        }
-
-        *,
-        *::before,
-        *::after {
-            box-sizing: border-box
-        }
-
-        html {
-            -webkit-text-size-adjust: 100%
-        }
-
-        body {
-            margin: 0;
-            background: var(--bg);
-            color: var(--text);
-            font: 14px/18px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif
-        }
-
-        a {
-            color: inherit;
-            text-decoration: none
-        }
-
-        button {
-            font: inherit;
-            color: inherit;
-            background: none;
-            border: 0;
-            cursor: pointer;
-            padding: 0
-        }
-
-        svg {
-            display: block;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round
-        }
-
-        .sr {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            margin: -1px;
-            opacity: 0;
-            overflow: hidden;
-            clip: rect(0 0 0 0);
-            -webkit-appearance: none;
-            appearance: none;
-            pointer-events: none
-        }
-
-        /* ---------- page grid ---------- */
-        .app {
-            display: grid;
-            grid-template-columns: 244px minmax(0, 1fr);
-            min-height: 100vh
-        }
-
-        .main {
-            display: flex;
-            justify-content: center;
-            gap: 64px;
-            padding: 24px 16px 48px;
-            min-width: 0
-        }
-
-        .feed {
-            width: 100%;
-            max-width: 470px;
-            min-width: 0
-        }
-
-        .right {
-            width: 319px;
-            flex: none;
-            padding-top: 16px
-        }
-
-        /* ---------- sidebar ---------- */
-        .side {
-            position: sticky;
-            top: 0;
-            height: 100vh;
-            border-right: 1px solid var(--line);
-            padding: 8px 12px 20px;
-            display: flex;
-            flex-direction: column
-        }
-
-        .logo {
-            font-family: "Billabong", "Snell Roundhand", "Brush Script MT", "Segoe Script", cursive;
-            font-size: 30px;
-            line-height: 1;
-            font-weight: 400
-        }
-
-        .side .logo {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 25px 12px 16px;
-            margin-bottom: 19px
-        }
-
-        .ig {
-            width: 30px;
-            height: 30px;
-            flex: none;
-            border-radius: 8px
-        }
-
-        .side .logo-i {
-            display: none;
-            padding: 25px 0 16px;
-            margin-bottom: 19px;
-            justify-content: center
-        }
-
-        .side .logo-i svg {
-            width: 30px;
-            height: 30px
-        }
-
-        .side nav {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            flex: 1
-        }
-
-        .nav {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 16px;
-            line-height: 20px
-        }
-
-        .nav:hover {
-            background: var(--hover)
-        }
-
-        .nav svg,
-        .nav .pf {
-            width: 24px;
-            height: 24px;
-            flex: none
-        }
-
-        .nav.on {
-            font-weight: 700
-        }
-
-        .nav.on svg {
-            fill: currentColor
-        }
-
-        .nav.more {
-            margin-top: auto
-        }
-
-        .pf {
-            border-radius: 50%;
-            object-fit: cover;
-            background: var(--line)
-        }
-
-        /* ---------- stories ---------- */
-        .stories {
-            display: flex;
-            gap: 14px;
-            overflow-x: auto;
-            padding: 0 0 16px;
-            scrollbar-width: none;
-            -webkit-overflow-scrolling: touch
-        }
-
-        .stories::-webkit-scrollbar {
-            display: none
-        }
-
-        .story {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            width: 66px;
-            flex: none;
-            font-size: 12px
-        }
-
-        .story span {
-            width: 100%;
-            text-align: center;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap
-        }
-
-        .ring {
-            width: 66px;
-            height: 66px;
-            border-radius: 50%;
-            padding: 3px;
-            background: linear-gradient(45deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5)
-        }
-
-        .ring.seen {
-            background: var(--line)
-        }
-
-        .ring img,
-        .av img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            background: var(--line)
-        }
-
-        /* ---------- post ---------- */
-        .post {
-            border-bottom: 1px solid var(--line);
-            padding-bottom: 4px;
-            margin-bottom: 20px
-        }
-
-        .ph {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding-bottom: 12px
-        }
-
-        .av {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            padding: 2px;
-            flex: none;
-            background: linear-gradient(45deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5)
-        }
-
-        .ph .who {
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap
-        }
-
-        .ph b,
-        .cap b,
-        .sug b,
-        .me b {
-            font-weight: 600
-        }
-
-        .ph .t {
-            color: var(--sub)
-        }
-
-        .ph .dots {
-            margin-left: auto;
-            width: 24px;
-            height: 24px;
-            flex: none
-        }
-
-        .dots svg {
-            width: 24px;
-            height: 24px
-        }
-
-        .media {
-            aspect-ratio: 4/5;
-            width: 100%;
-            border: 1px solid var(--line);
-            border-radius: 4px;
-            background: var(--line);
-            overflow: hidden
-        }
-
-        .media img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover
-        }
-
-        .acts {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            padding: 8px 0 4px
-        }
-
-        .acts svg {
-            width: 24px;
-            height: 24px
-        }
-
-        .acts button:hover,
-        .like:hover {
-            opacity: .6
-        }
-
-        .acts .save {
-            margin-left: auto
-        }
-
-        .like {
-            cursor: pointer;
-            display: block
-        }
-
-        .like input:checked+svg {
-            fill: var(--red);
-            stroke: var(--red)
-        }
-
-        .likes {
-            font-weight: 600;
-            margin: 4px 0 8px
-        }
-
-        .cap {
-            overflow-wrap: anywhere
-        }
-
-        .cap b {
-            margin-right: 4px
-        }
-
-        .sub {
-            color: var(--sub)
-        }
-
-        .cmt {
-            color: var(--sub);
-            margin: 4px 0
-        }
-
-        .add {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 0
-        }
-
-        .add input {
-            flex: 1;
-            min-width: 0;
-            border: 0;
-            background: none;
-            outline: 0;
-            color: var(--text);
-            font: inherit;
-            padding: 0
-        }
-
-        .add input::placeholder {
-            color: var(--sub)
-        }
-
-        .add input:focus-visible {
-            outline: 2px solid var(--blue);
-            outline-offset: 2px;
-            border-radius: 2px
-        }
-
-        .add button {
-            color: var(--blue);
-            font-weight: 600;
-            opacity: .5
-        }
-
-        .add input:not(:placeholder-shown)+button {
-            opacity: 1
-        }
-
-        /* ---------- right column ---------- */
-        .me,
-        .sug {
-            display: flex;
-            align-items: center;
-            gap: 12px
-        }
-
-        .me {
-            margin-bottom: 20px
-        }
-
-        .me .pf {
-            width: 44px;
-            height: 44px
-        }
-
-        .me div,
-        .sug div:not(.av) {
-            flex: 1;
-            min-width: 0
-        }
-
-        .me b,
-        .sug b {
-            display: block;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap
-        }
-
-        .me small,
-        .sug small {
-            color: var(--sub);
-            font-size: 12px;
-            display: block;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap
-        }
-
-        .me small {
-            font-size: 14px
-        }
-
-        .sw {
-            color: var(--blue);
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer
-        }
-
-        .sw:hover {
-            color: var(--blue-d)
-        }
-
-        .sh {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 8px;
-            color: var(--sub);
-            font-weight: 600
-        }
-
-        .sh a {
-            color: var(--text);
-            font-size: 12px
-        }
-
-        .sug {
-            padding: 8px 0
-        }
-
-        .sug .av {
-            width: 44px;
-            height: 44px
-        }
-
-        .sw .b {
-            display: none
-        }
-
-        .sw input:checked~.a {
-            display: none
-        }
-
-        .sw input:checked~.b {
-            display: inline;
-            color: var(--sub)
-        }
-
-        .foot {
-            margin-top: 24px;
-            color: var(--sub);
-            opacity: .8;
-            font-size: 12px;
-            line-height: 16px
-        }
-
-        .foot p {
-            margin: 12px 0 0
-        }
-
-        /* ---------- mobile bars ---------- */
-        .top,
-        .bottom {
-            display: none
-        }
-
-        /* ---------- responsive ---------- */
-        .side {
-            height: 100vh;
-            height: 100dvh;
-            overflow-y: auto;
-            scrollbar-width: none
-        }
-
-        .side::-webkit-scrollbar {
-            display: none
-        }
-
-        .stories {
-            scroll-snap-type: x proximity
-        }
-
-        .story {
-            scroll-snap-align: start
-        }
-
-        /* touch screens: no sticky hover effects */
-        @media (hover:none) {
-            .nav:hover {
-                background: none
-            }
-
-            .acts button:hover,
-            .like:hover {
-                opacity: 1
-            }
-
-            .sw:hover {
-                color: var(--blue)
-            }
-        }
-
-        /* very large screens */
-        @media (min-width:1600px) {
-            .app {
-                grid-template-columns: 260px minmax(0, 1fr)
-            }
-
-            .main {
-                gap: 80px
-            }
-        }
-
-        /* laptops */
-        @media (max-width:1280px) {
-            .main {
-                gap: 40px
-            }
-
-            .right {
-                width: 300px
-            }
-        }
-
-        /* small laptops / large tablets: hide right column */
-        @media (max-width:1160px) {
-            .right {
-                display: none
-            }
-        }
-
-        /* tablets: icon-only sidebar */
-        @media (max-width:1024px) {
-            .app {
-                grid-template-columns: 72px minmax(0, 1fr)
-            }
-
-            .side {
-                padding: 8px 12px
-            }
-
-            .side .logo {
-                display: none
-            }
-
-            .side .logo-i {
-                display: flex
-            }
-
-            .nav span {
-                display: none
-            }
-
-            .nav {
-                justify-content: center;
-                padding: 12px 0
-            }
-        }
-
-        /* short desktop windows: tighter sidebar */
-        @media (min-width:769px) and (max-height:720px) {
-
-            .side .logo,
-            .side .logo-i {
-                padding-top: 14px;
-                padding-bottom: 8px;
-                margin-bottom: 8px
-            }
-
-            .nav {
-                padding-top: 8px;
-                padding-bottom: 8px
-            }
-        }
-
-        /* phones and small tablets: top bar + bottom nav */
-        @media (max-width:768px) {
-            .app {
-                display: block
-            }
-
-            .side {
-                display: none
-            }
-
-            .main {
-                padding: 0 0 calc(50px + env(safe-area-inset-bottom, 0px))
-            }
-
-            .feed {
-                max-width: none;
-                margin-inline: auto
-            }
-
-            .top {
-                display: flex;
-                position: sticky;
-                top: 0;
-                z-index: 5;
-                background: var(--bg);
-                border-bottom: 1px solid var(--line);
-                height: calc(54px + env(safe-area-inset-top, 0px));
-                padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
-                align-items: center;
-                justify-content: space-between
-            }
-
-            .top .logo {
-                font-size: 28px
-            }
-
-            .top div {
-                display: flex;
-                gap: 6px
-            }
-
-            .top svg {
-                width: 24px;
-                height: 24px;
-                margin: 10px
-            }
-
-            .stories {
-                padding: 12px;
-                gap: 12px
-            }
-
-            .post {
-                border: 0;
-                margin-bottom: 8px
-            }
-
-            .ph,
-            .acts,
-            .likes,
-            .cap,
-            .cmt,
-            .add {
-                padding-left: 12px;
-                padding-right: 12px
-            }
-
-            .media {
-                border-radius: 0;
-                border-left: 0;
-                border-right: 0
-            }
-
-            .acts {
-                gap: 6px
-            }
-
-            .acts>* {
-                display: grid;
-                place-items: center;
-                width: 40px;
-                height: 40px;
-                margin: -8px 0
-            }
-
-            .acts>:first-child {
-                margin-left: -8px
-            }
-
-            .acts .save {
-                margin-right: -8px
-            }
-
-            .ph .dots {
-                width: 40px;
-                height: 40px;
-                margin-right: -8px;
-                display: grid;
-                place-items: center
-            }
-
-            .add button {
-                padding: 8px 0 8px 8px
-            }
-
-            .bottom {
-                display: flex;
-                position: fixed;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                z-index: 5;
-                background: var(--bg);
-                border-top: 1px solid var(--line);
-                justify-content: space-around;
-                align-items: center;
-                height: calc(50px + env(safe-area-inset-bottom, 0px));
-                padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)
-            }
-
-            .bottom a {
-                display: grid;
-                place-items: center;
-                width: 48px;
-                height: 48px
-            }
-
-            .bottom svg,
-            .bottom .pf {
-                width: 24px;
-                height: 24px
-            }
-        }
-
-        /* wide phones / small tablets in portrait: keep feed readable */
-        @media (min-width:540px) and (max-width:768px) {
-            .feed {
-                max-width: 540px
-            }
-
-            .media,
-            .post {
-                border-radius: 0
-            }
-
-            .top {
-                padding-inline: max(16px, calc((100vw - 540px) / 2 + 16px))
-            }
-        }
-
-        /* small phones */
-        @media (max-width:360px) {
-
-            .ring,
-            .story {
-                width: 58px
-            }
-
-            .ring {
-                height: 58px
-            }
-
-            .top .logo {
-                font-size: 25px
-            }
-
-            .acts {
-                gap: 2px
-            }
-
-            body {
-                font-size: 13.5px
-            }
-        }
-
-        /* phones in landscape: shorter image so it fits the screen */
-        @media (max-width:900px) and (max-height:500px) and (orientation:landscape) {
-            .media {
-                aspect-ratio: 16/9;
-                max-height: calc(100dvh - 110px)
-            }
-
-            .top {
-                height: calc(44px + env(safe-area-inset-top, 0px))
-            }
-
-            .bottom {
-                height: calc(44px + env(safe-area-inset-bottom, 0px))
-            }
-
-            .bottom a {
-                height: 42px
-            }
-
-            .main {
-                padding-bottom: calc(44px + env(safe-area-inset-bottom, 0px))
-            }
-        }
-
-        /* respect reduced motion */
-        @media (prefers-reduced-motion:reduce) {
-            * {
-                scroll-behavior: auto !important
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Instagram</title>
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+<!-- icon sprite (HTML only, no JS) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".25" stop-color="#fa7e1e"/><stop offset=".5" stop-color="#d62976"/><stop offset=".75" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs>
+ <symbol id="ig" viewBox="0 0 24 24"><rect width="24" height="24" rx="6.500" fill="url(#igg)" stroke="none"/><rect x="5" y="5" width="14" height="14" rx="4.500" fill="none" stroke="#fff" stroke-width="1.800"/><circle cx="12" cy="12" r="3.300" fill="none" stroke="#fff" stroke-width="1.800"/><circle cx="16.600" cy="7.400" r="1" fill="#fff" stroke="none"/></symbol>
+ <symbol id="home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/></symbol>
+ <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="explore" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+ <symbol id="reels" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 8h18M8 3l3 5M14 3l3 5"/><path d="m10 12.5 4 2.5-4 2.5z" fill="currentColor"/></symbol>
+ <symbol id="send" viewBox="0 0 24 24"><path d="m22 3-9 18-3-8-8-3z"/><path d="m22 3-12 10"/></symbol>
+ <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-8.5-5.2-9.5-11A5.2 5.2 0 0 1 12 6.8 5.2 5.2 0 0 1 21.5 10c-1 5.8-9.5 11-9.5 11z"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></symbol>
+ <symbol id="menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+ <symbol id="chat" viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.400 7.500L3 21l1.500-5.600A8.500 8.500 0 1 1 21 12z"/></symbol>
+ <symbol id="save" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z"/></symbol>
+ <symbol id="dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></symbol>
+</svg>
 
-    <!-- icon sprite (HTML only, no JS) -->
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-        <defs>
-            <linearGradient id="igg" x1="0" y1="1" x2="1" y2="0">
-                <stop offset="0" stop-color="#feda75" />
-                <stop offset=".25" stop-color="#fa7e1e" />
-                <stop offset=".5" stop-color="#d62976" />
-                <stop offset=".75" stop-color="#962fbf" />
-                <stop offset="1" stop-color="#4f5bd5" />
-            </linearGradient>
-        </defs>
-        <symbol id="ig" viewBox="0 0 24 24">
-            <rect width="24" height="24" rx="6.500" fill="url(#igg)" stroke="none" />
-            <rect x="5" y="5" width="14" height="14" rx="4.500" fill="none" stroke="#fff" stroke-width="1.800" />
-            <circle cx="12" cy="12" r="3.300" fill="none" stroke="#fff" stroke-width="1.800" />
-            <circle cx="16.600" cy="7.400" r="1" fill="#fff" stroke="none" />
-        </symbol>
-        <symbol id="home" viewBox="0 0 24 24">
-            <path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z" />
-        </symbol>
-        <symbol id="search" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="7.5" />
-            <path d="m21 21-4.3-4.3" />
-        </symbol>
-        <symbol id="explore" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9.5" />
-            <path d="m15.5 8.5-2 5-5 2 2-5z" />
-        </symbol>
-        <symbol id="reels" viewBox="0 0 24 24">
-            <rect x="3" y="3" width="18" height="18" rx="4" />
-            <path d="M3 8h18M8 3l3 5M14 3l3 5" />
-            <path d="m10 12.5 4 2.5-4 2.5z" fill="currentColor" />
-        </symbol>
-        <symbol id="send" viewBox="0 0 24 24">
-            <path d="m22 3-9 18-3-8-8-3z" />
-            <path d="m22 3-12 10" />
-        </symbol>
-        <symbol id="heart" viewBox="0 0 24 24">
-            <path d="M12 21s-8.5-5.2-9.5-11A5.2 5.2 0 0 1 12 6.8 5.2 5.2 0 0 1 21.5 10c-1 5.8-9.5 11-9.5 11z" />
-        </symbol>
-        <symbol id="plus" viewBox="0 0 24 24">
-            <rect x="3" y="3" width="18" height="18" rx="5" />
-            <path d="M12 8v8M8 12h8" />
-        </symbol>
-        <symbol id="menu" viewBox="0 0 24 24">
-            <path d="M4 6h16M4 12h16M4 18h16" />
-        </symbol>
-        <symbol id="chat" viewBox="0 0 24 24">
-            <path d="M21 12a8.5 8.5 0 0 1-12.400 7.500L3 21l1.500-5.600A8.500 8.500 0 1 1 21 12z" />
-        </symbol>
-        <symbol id="save" viewBox="0 0 24 24">
-            <path d="M5 3h14v18l-7-5-7 5z" />
-        </symbol>
-        <symbol id="dots" viewBox="0 0 24 24">
-            <circle cx="5" cy="12" r="1.5" fill="currentColor" />
-            <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-            <circle cx="19" cy="12" r="1.5" fill="currentColor" />
-        </symbol>
-    </svg>
+<div class="app">
 
-    <div class="app">
+ <aside class="side">
+  <a class="logo" href="index.html"><svg class="ig"><use href="#ig"/></svg><span>Instagram</span></a>
+  <a class="logo-i" href="index.html" aria-label="Instagram"><svg class="ig"><use href="#ig"/></svg></a>
+  <nav>
+   <a class="nav on" href="index.html"><svg><use href="index.html"/></svg><span>Home</span></a>
+   <a class="nav" href="search.html"><svg><use href="search.html"/></svg><span>Search</span></a>
+   <a class="nav" href="explore.html"><svg><use href="explore.html"/></svg><span>Explore</span></a>
+   <a class="nav" href="reels.html"><svg><use href="reels.html"/></svg><span>Reels</span></a>
+   <a class="nav" href="messages.html"><svg><use href="#send"/></svg><span>Messages</span></a>
+   <a class="nav" href="notifications.html"><svg><use href="#heart"/></svg><span>Notifications</span></a>
+   <a class="nav" href="create.html"><svg><use href="#plus"/></svg><span>Create</span></a>
+   <a class="nav" href="profile.html"><img class="pf" src="https://i.pravatar.cc/150?img=68" alt="Profile" width="24" height="24"><span>Profile</span></a>
+   <a class="nav" href="more.html"><svg><use href="#menu"/></svg><span>More</span></a>
+  </nav>
+ </aside>
 
-        <!-- ===== LEFT SIDEBAR ===== -->
-        <aside class="side">
-            <a class="logo" href="#"><svg class="ig">
-                    <use href="#ig" />
-                </svg><span>Instagram</span></a>
-            <a class="logo-i" href="#" aria-label="Instagram"><svg class="ig">
-                    <use href="#ig" />
-                </svg></a>
-            <nav>
-                <a class="nav on" href="#"><svg>
-                        <use href="#home" />
-                    </svg><span>Home</span></a>
-                <a class="nav" href="#"><svg>
-                        <use href="#search" />
-                    </svg><span>Search</span></a>
-                <a class="nav" href="#"><svg>
-                        <use href="#explore" />
-                    </svg><span>Explore</span></a>
-                <a class="nav" href="#"><svg>
-                        <use href="#reels" />
-                    </svg><span>Reels</span></a>
-                <a class="nav" href="#"><svg>
-                        <use href="#send" />
-                    </svg><span>Messages</span></a>
-                <a class="nav" href="#"><svg>
-                        <use href="#heart" />
-                    </svg><span>Notifications</span></a>
-                <a class="nav" href="#"><svg>
-                        <use href="#plus" />
-                    </svg><span>Create</span></a>
-                <a class="nav" href="#"><img class="pf" src="https://i.pravatar.cc/150?img=68" alt="Profile" width="24"
-                        height="24"><span>Profile</span></a>
-                <a class="nav more" href="#"><svg>
-                        <use href="#menu" />
-                    </svg><span>More</span></a>
-            </nav>
-        </aside>
+ <div class="main">
+  <main class="feed">
+   <header class="top">
+    <a class="logo" href="index.html">Instagram</a>
+    <div><a href="notifications.html" aria-label="Notifications"><svg><use href="#heart"/></svg></a><a href="messages.html" aria-label="Messages"><svg><use href="#send"/></svg></a></div>
+   </header>
+   <div class="page" id="home">
+<section class="stories" aria-label="Stories">
+    <a class="story" href="#"><div class="ring seen"><img src="https://i.pravatar.cc/150?img=12" alt="you" width="66" height="66" loading="lazy"></div><span>Your story</span></a>
+    <a class="story" href="#"><div class="ring"><img src="https://i.pravatar.cc/150?img=15" alt="rahul.verma" width="66" height="66" loading="lazy"></div><span>rahul.verma</span></a>
+    <a class="story" href="#"><div class="ring"><img src="https://i.pravatar.cc/150?img=47" alt="priya_sharma" width="66" height="66" loading="lazy"></div><span>priya_sharma</span></a>
+    <a class="story" href="#"><div class="ring"><img src="https://i.pravatar.cc/150?img=33" alt="travel.daily" width="66" height="66" loading="lazy"></div><span>travel.daily</span></a>
+    <a class="story" href="#"><div class="ring"><img src="https://i.pravatar.cc/150?img=52" alt="foodie_delhi" width="66" height="66" loading="lazy"></div><span>foodie_delhi</span></a>
+    <a class="story" href="#"><div class="ring"><img src="https://i.pravatar.cc/150?img=8" alt="arjun.codes" width="66" height="66" loading="lazy"></div><span>arjun.codes</span></a>
+    <a class="story" href="#"><div class="ring seen"><img src="https://i.pravatar.cc/150?img=44" alt="meera.art" width="66" height="66" loading="lazy"></div><span>meera.art</span></a>
+    <a class="story" href="#"><div class="ring seen"><img src="https://i.pravatar.cc/150?img=60" alt="fit.kabir" width="66" height="66" loading="lazy"></div><span>fit.kabir</span></a>
+    <a class="story" href="#"><div class="ring seen"><img src="https://i.pravatar.cc/150?img=25" alt="nature.click" width="66" height="66" loading="lazy"></div><span>nature.click</span></a>
+   </section>
 
-        <!-- ===== MAIN ===== -->
-        <div class="main">
-            <main class="feed">
-
-                <header class="top">
-                    <a class="logo" href="#">Instagram</a>
-                    <div><svg>
-                            <use href="#heart" />
-                        </svg><svg>
-                            <use href="#send" />
-                        </svg></div>
-                </header>
-
-                <section class="stories" aria-label="Stories">
-                    <a class="story" href="#">
-                        <div class="ring seen"><img src="https://i.pravatar.cc/150?img=12" alt="you" width="66"
-                                height="66" loading="lazy"></div><span>Your story</span>
-                    </a>
-                    <a class="story" href="#">
-                        <div class="ring"><img src="https://i.pravatar.cc/150?img=15" alt="rahul.verma" width="66"
-                                height="66" loading="lazy"></div><span>rahul.verma</span>
-                    </a>
-                    <a class="story" href="#">
-                        <div class="ring"><img src="https://i.pravatar.cc/150?img=47" alt="priya_sharma" width="66"
-                                height="66" loading="lazy"></div><span>priya_sharma</span>
-                    </a>
-                    <a class="story" href="#">
-                        <div class="ring"><img src="https://i.pravatar.cc/150?img=33" alt="travel.daily" width="66"
-                                height="66" loading="lazy"></div><span>travel.daily</span>
-                    </a>
-                    <a class="story" href="#">
-                        <div class="ring"><img src="https://i.pravatar.cc/150?img=52" alt="foodie_delhi" width="66"
-                                height="66" loading="lazy"></div><span>foodie_delhi</span>
-                    </a>
-                    <a class="story" href="#">
-                        <div class="ring"><img src="https://i.pravatar.cc/150?img=8" alt="arjun.codes" width="66"
-                                height="66" loading="lazy"></div><span>arjun.codes</span>
-                    </a>
-                    <a class="story" href="#">
-                        <div class="ring seen"><img src="https://i.pravatar.cc/150?img=44" alt="meera.art" width="66"
-                                height="66" loading="lazy"></div><span>meera.art</span>
-                    </a>
-                    <a class="story" href="#">
-                        <div class="ring seen"><img src="https://i.pravatar.cc/150?img=60" alt="fit.kabir" width="66"
-                                height="66" loading="lazy"></div><span>fit.kabir</span>
-                    </a>
-                    <a class="story" href="#">
-                        <div class="ring seen"><img src="https://i.pravatar.cc/150?img=25" alt="nature.click" width="66"
-                                height="66" loading="lazy"></div><span>nature.click</span>
-                    </a>
-                </section>
-
-                <!-- POST 1 -->
-                <article class="post">
-                    <div class="ph">
-                        <div class="av"><img src="https://i.pravatar.cc/150?img=15" alt="rahul.verma" width="66"
-                                height="66" loading="lazy"></div>
-                        <div class="who"><b>rahul.verma</b> <span class="t">• 2h</span></div>
-                        <button class="dots" aria-label="More"><svg>
-                                <use href="#dots" />
-                            </svg></button>
-                    </div>
-                    <div class="media"><img src="https://picsum.photos/seed/insta1/800/1000" alt="Post photo 1"
-                            width="800" height="1000" loading="lazy"></div>
-                    <div class="acts">
-                        <label class="like" aria-label="Like"><input class="sr" type="checkbox"><svg>
-                                <use href="#heart" />
-                            </svg></label>
-                        <button aria-label="Comment"><svg>
-                                <use href="#chat" />
-                            </svg></button>
-                        <button aria-label="Share"><svg>
-                                <use href="#send" />
-                            </svg></button>
-                        <button class="save" aria-label="Save"><svg>
-                                <use href="#save" />
-                            </svg></button>
-                    </div>
-                    <div class="likes">1,248 likes</div>
-                    <div class="cap"><b>rahul.verma</b>Subah ki chai aur yeh nazara ☕ <span class="sub">… more</span>
-                    </div>
-                    <div class="cmt">View all 24 comments</div>
-                    <div class="add"><input placeholder="Add a comment…"
-                            aria-label="Add a comment"><button>Post</button></div>
-                </article>
-
-                <!-- POST 2 -->
-                <article class="post">
-                    <div class="ph">
-                        <div class="av"><img src="https://i.pravatar.cc/150?img=52" alt="foodie_delhi" width="66"
-                                height="66" loading="lazy"></div>
-                        <div class="who"><b>foodie_delhi</b> <span class="t">• 5h</span></div>
-                        <button class="dots" aria-label="More"><svg>
-                                <use href="#dots" />
-                            </svg></button>
-                    </div>
-                    <div class="media"><img src="https://picsum.photos/seed/insta2/800/1000" alt="Post photo 2"
-                            width="800" height="1000" loading="lazy"></div>
-                    <div class="acts">
-                        <label class="like" aria-label="Like"><input class="sr" type="checkbox"><svg>
-                                <use href="#heart" />
-                            </svg></label>
-                        <button aria-label="Comment"><svg>
-                                <use href="#chat" />
-                            </svg></button>
-                        <button aria-label="Share"><svg>
-                                <use href="#send" />
-                            </svg></button>
-                        <button class="save" aria-label="Save"><svg>
-                                <use href="#save" />
-                            </svg></button>
-                    </div>
-                    <div class="likes">3,071 likes</div>
-                    <div class="cap"><b>foodie_delhi</b>Sunday ka plan: sirf khana 😋 <span class="sub">… more</span>
-                    </div>
-                    <div class="cmt">View all 61 comments</div>
-                    <div class="add"><input placeholder="Add a comment…"
-                            aria-label="Add a comment"><button>Post</button></div>
-                </article>
-
-                <!-- POST 3 -->
-                <article class="post">
-                    <div class="ph">
-                        <div class="av"><img src="https://i.pravatar.cc/150?img=33" alt="travel.daily" width="66"
-                                height="66" loading="lazy"></div>
-                        <div class="who"><b>travel.daily</b> <span class="t">• 9h</span></div>
-                        <button class="dots" aria-label="More"><svg>
-                                <use href="#dots" />
-                            </svg></button>
-                    </div>
-                    <div class="media"><img src="https://picsum.photos/seed/insta3/800/1000" alt="Post photo 3"
-                            width="800" height="1000" loading="lazy"></div>
-                    <div class="acts">
-                        <label class="like" aria-label="Like"><input class="sr" type="checkbox"><svg>
-                                <use href="#heart" />
-                            </svg></label>
-                        <button aria-label="Comment"><svg>
-                                <use href="#chat" />
-                            </svg></button>
-                        <button aria-label="Share"><svg>
-                                <use href="#send" />
-                            </svg></button>
-                        <button class="save" aria-label="Save"><svg>
-                                <use href="#save" />
-                            </svg></button>
-                    </div>
-                    <div class="likes">5,894 likes</div>
-                    <div class="cap"><b>travel.daily</b>Bas yahin rehna hai 🌊 <span class="sub">… more</span></div>
-                    <div class="cmt">View all 112 comments</div>
-                    <div class="add"><input placeholder="Add a comment…"
-                            aria-label="Add a comment"><button>Post</button></div>
-                </article>
-
-            </main>
-
-            <!-- ===== RIGHT COLUMN ===== -->
-            <aside class="right">
-                <div class="me">
-                    <div><b>your_username</b><small>Your Name</small></div><a class="sw" href="#">Switch</a>
-                </div>
-                <div class="sh"><span>Suggested for you</span><a href="#">See All</a></div>
-
-                <div class="sug">
-                    <div><b>arjun.codes</b><small>Followed by rahul.verma + 2 more</small></div><label class="sw"><input
-                            class="sr" type="checkbox"><span class="a">Follow</span><span
-                            class="b">Following</span></label>
-                </div>
-                <div class="sug">
-                    <div><b>meera.art</b><small>Followed by priya_sharma + 3 more</small></div><label class="sw"><input
-                            class="sr" type="checkbox"><span class="a">Follow</span><span
-                            class="b">Following</span></label>
-                </div>
-                <div class="sug">
-                    <div><b>fit.with.kabir</b><small>Followed by travel.daily + 4 more</small></div><label
-                        class="sw"><input class="sr" type="checkbox"><span class="a">Follow</span><span
-                            class="b">Following</span></label>
-                </div>
-                <div class="sug">
-                    <div><b>nature.click</b><small>Followed by foodie_delhi + 5 more</small></div><label
-                        class="sw"><input class="sr" type="checkbox"><span class="a">Follow</span><span
-                            class="b">Following</span></label>
-                </div>
-                <div class="sug">
-                    <div><b>rahul.verma</b><small>Followed by meera.art + 6 more</small></div><label class="sw"><input
-                            class="sr" type="checkbox"><span class="a">Follow</span><span
-                            class="b">Following</span></label>
-                </div>
-
-                <div class="foot">About · Help · Press · API · Jobs · Privacy · Terms · Locations · Language<p>© 2026
-                        INSTAGRAM FROM META</p>
-                </div>
-            </aside>
-        </div>
-
-        <!-- ===== MOBILE BOTTOM NAV ===== -->
-        <nav class="bottom" aria-label="Main">
-            <a href="#" aria-label="Home"><svg fill="currentColor">
-                    <use href="#home" />
-                </svg></a>
-            <a href="#" aria-label="Search"><svg>
-                    <use href="#search" />
-                </svg></a>
-            <a href="#" aria-label="Create"><svg>
-                    <use href="#plus" />
-                </svg></a>
-            <a href="#" aria-label="Reels"><svg>
-                    <use href="#reels" />
-                </svg></a>
-            <a href="#" aria-label="Profile"><img class="pf" src="https://i.pravatar.cc/150?img=68" alt="Profile"
-                    width="24" height="24"></a>
-        </nav>
-
+   <!-- POST 1 -->
+   <article class="post">
+    <div class="ph">
+     <div class="av"><img src="https://i.pravatar.cc/150?img=15" alt="rahul.verma" width="66" height="66" loading="lazy"></div>
+     <div class="who"><b>rahul.verma</b> <span class="t">• 2h</span></div>
+     <button class="dots" aria-label="More"><svg><use href="#dots"/></svg></button>
     </div>
-</body>
+    <div class="media"><img src="https://picsum.photos/seed/insta1/800/1000" alt="Post photo 1" width="800" height="1000" loading="lazy"></div>
+    <div class="acts">
+     <label class="like" aria-label="Like"><input class="sr" type="checkbox"><svg><use href="#heart"/></svg></label>
+     <button aria-label="Comment"><svg><use href="#chat"/></svg></button>
+     <button aria-label="Share"><svg><use href="#send"/></svg></button>
+     <button class="save" aria-label="Save"><svg><use href="#save"/></svg></button>
+    </div>
+    <div class="likes">1,248 likes</div>
+    <div class="cap"><b>rahul.verma</b>Subah ki chai aur yeh nazara ☕ <span class="sub">… more</span></div>
+    <div class="cmt">View all 24 comments</div>
+    <div class="add"><input placeholder="Add a comment…" aria-label="Add a comment"><button>Post</button></div>
+   </article>
 
+   <!-- POST 2 -->
+   <article class="post">
+    <div class="ph">
+     <div class="av"><img src="https://i.pravatar.cc/150?img=52" alt="foodie_delhi" width="66" height="66" loading="lazy"></div>
+     <div class="who"><b>foodie_delhi</b> <span class="t">• 5h</span></div>
+     <button class="dots" aria-label="More"><svg><use href="#dots"/></svg></button>
+    </div>
+    <div class="media"><img src="https://picsum.photos/seed/insta2/800/1000" alt="Post photo 2" width="800" height="1000" loading="lazy"></div>
+    <div class="acts">
+     <label class="like" aria-label="Like"><input class="sr" type="checkbox"><svg><use href="#heart"/></svg></label>
+     <button aria-label="Comment"><svg><use href="#chat"/></svg></button>
+     <button aria-label="Share"><svg><use href="#send"/></svg></button>
+     <button class="save" aria-label="Save"><svg><use href="#save"/></svg></button>
+    </div>
+    <div class="likes">3,071 likes</div>
+    <div class="cap"><b>foodie_delhi</b>Sunday ka plan: sirf khana 😋 <span class="sub">… more</span></div>
+    <div class="cmt">View all 61 comments</div>
+    <div class="add"><input placeholder="Add a comment…" aria-label="Add a comment"><button>Post</button></div>
+   </article>
+
+   <!-- POST 3 -->
+   <article class="post">
+    <div class="ph">
+     <div class="av"><img src="https://i.pravatar.cc/150?img=33" alt="travel.daily" width="66" height="66" loading="lazy"></div>
+     <div class="who"><b>travel.daily</b> <span class="t">• 9h</span></div>
+     <button class="dots" aria-label="More"><svg><use href="#dots"/></svg></button>
+    </div>
+    <div class="media"><img src="https://picsum.photos/seed/insta3/800/1000" alt="Post photo 3" width="800" height="1000" loading="lazy"></div>
+    <div class="acts">
+     <label class="like" aria-label="Like"><input class="sr" type="checkbox"><svg><use href="#heart"/></svg></label>
+     <button aria-label="Comment"><svg><use href="#chat"/></svg></button>
+     <button aria-label="Share"><svg><use href="#send"/></svg></button>
+     <button class="save" aria-label="Save"><svg><use href="#save"/></svg></button>
+    </div>
+    <div class="likes">5,894 likes</div>
+    <div class="cap"><b>travel.daily</b>Bas yahin rehna hai 🌊 <span class="sub">… more</span></div>
+    <div class="cmt">View all 112 comments</div>
+    <div class="add"><input placeholder="Add a comment…" aria-label="Add a comment"><button>Post</button></div>
+   </article>
+
+  </div>
+  </main>
+  <aside class="right">
+   <div class="me"><div><b>your_username</b><small>Your Name</small></div><a class="sw" href="#">Switch</a></div>
+   <div class="sh"><span>Suggested for you</span><a href="#">See All</a></div>
+
+   <div class="sug"><div><b>arjun.codes</b><small>Followed by rahul.verma + 2 more</small></div><label class="sw"><input class="sr" type="checkbox"><span class="a">Follow</span><span class="b">Following</span></label></div>
+   <div class="sug"><div><b>meera.art</b><small>Followed by priya_sharma + 3 more</small></div><label class="sw"><input class="sr" type="checkbox"><span class="a">Follow</span><span class="b">Following</span></label></div>
+   <div class="sug"><div><b>fit.with.kabir</b><small>Followed by travel.daily + 4 more</small></div><label class="sw"><input class="sr" type="checkbox"><span class="a">Follow</span><span class="b">Following</span></label></div>
+   <div class="sug"><div><b>nature.click</b><small>Followed by foodie_delhi + 5 more</small></div><label class="sw"><input class="sr" type="checkbox"><span class="a">Follow</span><span class="b">Following</span></label></div>
+   <div class="sug"><div><b>rahul.verma</b><small>Followed by meera.art + 6 more</small></div><label class="sw"><input class="sr" type="checkbox"><span class="a">Follow</span><span class="b">Following</span></label></div>
+
+   <div class="foot">About · Help · Press · API · Jobs · Privacy · Terms · Locations · Language<p>© 2026 INSTAGRAM FROM META</p></div>
+  </aside>
+ </div>
+
+ <nav class="bottom" aria-label="Main">
+  <a href="index.html" aria-label="Home"><svg fill="currentColor"><use href="index.html"/></svg></a>
+  <a href="search.html" aria-label="Search"><svg><use href="search.html"/></svg></a>
+  <a href="create.html" aria-label="Create"><svg><use href="#plus"/></svg></a>
+  <a href="reels.html" aria-label="Reels"><svg><use href="reels.html"/></svg></a>
+  <a href="profile.html" aria-label="Profile"><img class="pf" src="https://i.pravatar.cc/150?img=68" alt="Profile" width="24" height="24"></a>
+ </nav>
+
+</div>
+</body>
 </html>
